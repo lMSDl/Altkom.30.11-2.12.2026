@@ -31,3 +31,14 @@ Console.WriteLine(typeof(Product).FullName);
 
 Product p = new Product();
 p.SetProductionDate(DateTime.Now);
+
+
+Console.WriteLine(p.Name);
+
+p.Name = "Komputer";
+Console.WriteLine(p.Name);
+Console.WriteLine(p.Id);
+p.Description = "  Komputer stacjonarny  ";
+
+//p.Id = 10; //błąd kompilacji - setter jest prywatny, więc nie można ustawić wartości Id z poziomu kodu zewnętrznego
+Console.WriteLine(p.FullInfo);

@@ -30,7 +30,7 @@ namespace ConsoleApp
 
             Product product1 = new Product
             {
-                Id = 1,
+                //Id = 1,
                 Name = "Laptop"
             };
 

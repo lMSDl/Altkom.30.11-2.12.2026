@@ -47,8 +47,64 @@ namespace ConsoleApp.Models
             _productionDate = productionDate.Date;
         }
 
+        //Property - właściwości
 
+
+        //auto-property
+        //integruje w sobie pole + metody dostępowe
         public string Name { get; set; }
-        public int Id { get; set; }
+        //jest możliwoć zmiany modyfikatora dla getter i setter
+        public int Id { get; private set; }
+
+
+        //full-property
+        private DateTime _expirationDate; //backing field - pole, które przechowuje wartość właściwości
+        public DateTime ExpirationDate
+        {
+            //getter dla property
+            get => _expirationDate; //zapis skrócony dla: get { return _expirationDate; }
+            //setter dla property - nie ma jawnego parametru. Wartość, którą chcemy przypisać do property, jest dostępna przez słowo kluczowe value
+            set
+            {
+                _expirationDate = value.Date; //przykład obróbki danych - ustawiamy tylko datę, bez godziny
+                //_expirationDate = value;
+            }
+        }
+
+        //od .net 10 można używać skróconej składni dla full-property, która pozwala na zdefiniowanie property bez konieczności tworzenia osobnego pola.
+        //W takim przypadku kompilator automatycznie generuje pole, które jest używane do przechowywania wartości property.
+        //Dzięki temu kod staje się bardziej zwięzły i czytelny, zwłaszcza gdy nie potrzebujemy dodatkowej logiki w getterze lub setterze.
+        public string Description
+        {
+            get
+            {
+                return field;
+            }
+            set
+            {
+               // field = value;
+               field = value.Trim(); //przykład obróbki danych - usuwamy białe znaki z początku i końca stringa
+            }
+        }
+
+        //read-only property - property, które ma tylko getter, co oznacza, że jego wartość można ustawić tylko w konstruktorze lub podczas deklaracji
+        //albo gdy chcemy generować wartość na podstawie innych pól lub właściwości w runtime.
+        public string FullInfo
+        {
+            get
+            {
+                //return "Id: " + Id + ", Name: " + Name + ", Production Date: " + _productionDate + ", Expiration Date: " + _expirationDate + ", Description: " + Description;
+                //string format = "Id: {0}, Name: {1}, Production Date: {3}, Expiration Date: {2}, Description: {4}";
+                //return string.Format(format, Id, Name, _expirationDate, _productionDate, Description);
+                //interpolacja stringów - pozwala na wstawianie wartości zmiennych bezpośrednio do stringa, co poprawia czytelność kodu i ułatwia jego pisanie.
+                //Aby użyć interpolacji stringów, należy poprzedzić string znakiem '$', a następnie umieścić zmienne wewnątrz nawiasów klamrowych {} w miejscu, gdzie chcemy je wstawić do stringa.
+                return $"Id: {Id}, Name: {Name}, Production Date: {GetProductionDate():dd.MM.yyyy}, Expiration Date: {ExpirationDate:dd.MM.yyyy}, Description: {Description}";
+            }
+        }
+
+
+        //skrócona wersja gettera: =>
+        public string FullInfo2 => $"Id: {Id}, Name: \"{Name}\", {{Production Date: {_productionDate}, Expiration Date: {_expirationDate}}}, Description: {Description}";
+
     }
 }
