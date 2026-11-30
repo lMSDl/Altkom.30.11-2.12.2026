@@ -84,6 +84,7 @@ namespace ConsoleApp.Models
         public string Name { get; set; }
         //jest możliwoć zmiany modyfikatora dla getter i setter
         public int Id { get; private set; }
+        public float Price { get; set; }
 
 
         //full-property
@@ -127,7 +128,7 @@ namespace ConsoleApp.Models
                 //return string.Format(format, Id, Name, _expirationDate, _productionDate, Description);
                 //interpolacja stringów - pozwala na wstawianie wartości zmiennych bezpośrednio do stringa, co poprawia czytelność kodu i ułatwia jego pisanie.
                 //Aby użyć interpolacji stringów, należy poprzedzić string znakiem '$', a następnie umieścić zmienne wewnątrz nawiasów klamrowych {} w miejscu, gdzie chcemy je wstawić do stringa.
-                return $"Id: {Id}, Name: {Name}, Production Date: {GetProductionDate():dd.MM.yyyy}, Expiration Date: {ExpirationDate:dd.MM.yyyy}, Description: {Description}";
+                return $"Id: {Id}, Name: {Name}, Production Date: {GetProductionDate():dd.MM.yyyy}, Expiration Date: {ExpirationDate:dd.MM.yyyy}, Description: {Description}, Price: {Price}";
             }
         }
 
@@ -135,5 +136,43 @@ namespace ConsoleApp.Models
         //skrócona wersja gettera: =>
         public string FullInfo2 => $"Id: {Id}, Name: \"{Name}\", {{Production Date: {_productionDate}, Expiration Date: {_expirationDate}}}, Description: {Description}";
 
+
+        //przeciążenie operatora + - pozwala na dodawanie dwóch obiektów klasy Product - w tym przypadku robiony jest zestaw z 2 produków
+        //przeciążenie wymaga zdefiniowania metody statycznej, która przyjmuje dwa parametry (lewa i prawa strona operatora) oraz słowa kluczowego "operator"
+        //możemy przeciążać operatory, które są zdefiniowane w C# (np. +, -, *, /, ==, !=, <, >, <=, >=)
+        public static Product operator +(Product left, Product right)
+        {
+            return new Product
+            {
+                Name = left.Name + " + " + right.Name,
+                ExpirationDate = left.ExpirationDate < right.ExpirationDate ? left.ExpirationDate : right.ExpirationDate,
+                Description = left.Description + " + " + right.Description,
+                Price = (left.Price + right.Price) * 0.9f
+            };
+        }
+
+        //możemy przeciążać operator + dla różnych typów, np. Product i float, co pozwala na dodawanie ceny do produktu
+        public static Product operator +(Product product, float price)
+        {
+            product.Price += price;
+            return product;
+        }
+
+        public static Product operator +(float price, Product product)
+        {
+            return product + price;
+        }
+
+        public static Product operator -(Product product, float price)
+        {
+            product.Price -= price;
+            return product;
+        }
+
+        public static Product operator *(Product product, float multiplier)
+        {
+            product.Price *= multiplier;
+            return product;
+        }
     }
 }

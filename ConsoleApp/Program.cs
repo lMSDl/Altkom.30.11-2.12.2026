@@ -62,3 +62,36 @@ Product p6 = new Product("Mleko", DateTime.Now.AddDays(10))
 
 Console.WriteLine(p5.FullInfo);
 Console.WriteLine(p6.FullInfo);
+
+Console.WriteLine("----");
+
+Console.WriteLine(1 + 1); //2
+Console.WriteLine("1" + 1); //"11" - operator + jest przeciążony dla stringów, więc jeśli jeden z operandów jest stringiem, drugi operand zostanie przekonwertowany na string i zostanie wykonane konkatenowanie (łączenie) stringów.
+Console.WriteLine(1 + "1"); //"11"
+Console.WriteLine("1" + 1 + 1); // "111" - operator + jest wykonywany od lewej do prawej, więc najpierw zostanie wykonane "1" + 1, co daje "11", a następnie "11" + 1, co daje "111".
+Console.WriteLine(1 + 1 + "1"); // "21" - operator + jest wykonywany od lewej do prawej, więc najpierw zostanie wykonane 1 + 1, co daje 2, a następnie 2 + "1", co daje "21".
+
+
+Product mouse = new Product("Mysz", DateTime.Now.AddDays(365))
+{
+    Description = "Mysz komputerowa",
+    Price = 50.0f
+};
+Product keyboard = new Product("Klawiatura", DateTime.Now.AddDays(365))
+{
+    Description = "Klawiatura komputerowa",
+    Price = 100.0f
+};
+
+Product bundle = mouse + keyboard;
+
+Console.WriteLine(bundle.FullInfo);
+
+bundle = bundle + 15;
+Console.WriteLine(bundle.FullInfo);
+
+bundle = 15 + bundle;
+Console.WriteLine(bundle.FullInfo);
+
+bundle =     bundle * 0.5f;
+Console.WriteLine(bundle.FullInfo);
