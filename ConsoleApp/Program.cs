@@ -50,3 +50,15 @@ Product p4 = new Product("Mleko", DateTime.Now.AddDays(10));
 Console.WriteLine(p2.FullInfo);
 Console.WriteLine(p3.FullInfo);
 Console.WriteLine(p4.FullInfo);
+
+//inicjalizator obiektów - pozwala na przypisanie wartości do właściwości obiektu w momencie jego tworzenia, bez konieczności wywoływania konstruktora z parametrami.
+//Inicjalizator obiektów jest szczególnie przydatny, gdy chcemy szybko utworzyć obiekt i przypisać mu wartości właściwości, co poprawia czytelność kodu i zmniejsza ilość kodu potrzebnego do inicjalizacji obiektu.
+//Inicjalizator obiektów ""uruchamiamy" za pomocą nawiasów klamrowych {} po wywołaniu konstruktora.
+Product p5 = new Product() { Description = "  BIO", Name = "Mleko", ExpirationDate = DateTime.Now.AddDays(10) };
+Product p6 = new Product("Mleko", DateTime.Now.AddDays(10))
+{
+    Description = "UHT"
+};
+
+Console.WriteLine(p5.FullInfo);
+Console.WriteLine(p6.FullInfo);
