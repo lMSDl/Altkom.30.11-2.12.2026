@@ -42,3 +42,11 @@ p.Description = "  Komputer stacjonarny  ";
 
 //p.Id = 10; //błąd kompilacji - setter jest prywatny, więc nie można ustawić wartości Id z poziomu kodu zewnętrznego
 Console.WriteLine(p.FullInfo);
+
+Product p2 = new Product();
+Product p3 = new Product("Laptop");
+Product p4 = new Product("Mleko", DateTime.Now.AddDays(10));
+
+Console.WriteLine(p2.FullInfo);
+Console.WriteLine(p3.FullInfo);
+Console.WriteLine(p4.FullInfo);
