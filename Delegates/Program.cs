@@ -1,4 +1,4 @@
 ﻿using Delegates;
 
-MulticastDelegatesExample delegatesExample = new MulticastDelegatesExample();
+BuildInDelegates delegatesExample = new BuildInDelegates();
 delegatesExample.Test();
