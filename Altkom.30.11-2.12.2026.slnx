@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="ConsoleApp/ConsoleApp.csproj" />
+  <Project Path="Delegates/Delegates.csproj" Id="2af94724-601f-4006-a316-11d1fc8a88e8" />
   <Project Path="Inheritance/Inheritance.csproj" Id="a6f921d3-c15e-46bc-a923-34b7800a0a4e" />
   <Project Path="ItemsManager/ItemsManager.csproj" />
   <Project Path="Models/Models.csproj" />
