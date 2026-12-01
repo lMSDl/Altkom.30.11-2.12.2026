@@ -2,6 +2,7 @@
   <Project Path="ConsoleApp/ConsoleApp.csproj" />
   <Project Path="ItemsManager/ItemsManager.csproj" />
   <Project Path="Models/Models.csproj" />
+  <Project Path="PlayerApp/PlayerApp.csproj" Id="209ac778-e3e9-40cd-b823-b6d2334238aa" />
   <Project Path="Services.InMemory/Services.InMemory.csproj" Id="bc62d150-83e4-4f2c-bdb5-4845813f64a2" />
   <Project Path="Services.Interfaces/Services.Interfaces.csproj" Id="19f752bf-708a-4fcc-9077-de0820575278" />
   <Project Path="Vectors/Vectors.csproj" />
