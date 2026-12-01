@@ -1,6 +1,7 @@
 ﻿using Models;
 using Services.InMemory;
 using Services.Interfaces;
+using System.Globalization;
 
 IProductsService service = new ProductsService();
 
@@ -64,9 +65,9 @@ void Edit()
     }
 
     Product entity = new Product();
-    entity.Name = ReadString("Name");
-    entity.Price = ReadFloat("Price");
-    entity.CreatedAt = ReadDate("Created at");
+    entity.Name = ReadString($"Name ({product.Name})", product.Name);
+    entity.Price = ReadFloat($"Price ({product.Price})", product.Price);
+    entity.CreatedAt = ReadDate($"Created at ({product.CreatedAt})", product.CreatedAt);
 
     service.Update(id, entity);
 }
@@ -76,6 +77,7 @@ void Create()
 {
     Product entity = new Product();
     entity.Name = ReadString("Name");
+    entity.Price = ReadFloat("Price");
     entity.CreatedAt = ReadDate("Created at");
 
     service.Create(entity);
@@ -105,15 +107,45 @@ void Delete()
     }
 }
 
-static string ReadString(string label)
+
+//alternatywą do parametru opcjonalnego jest przeciążenie metody - tworzymy kilka metod o tej samej nazwie, ale z różnymi parametrami
+//jednak ze względu na instrukcje najwyższego poziomu nie możemy w tym pliku przeciążać metod
+/*string ReadString(string label)
 {
     Console.Write($"{label}: ");
     return Console.ReadLine()!;
+}*/
+
+//@ - pozwala używać słów kluczowych jako nazw zmiennych, parametrów itp. - przydatne gdy chcemy zachować czytelność kodu i użyć słowa kluczowego jako nazwy
+//parametr opcjonalny - pozwala na pominięcie argumentu przy wywołaniu funkcji, jeśli nie chcemy go podawać. Musimy podać wartość domyślną dla parametru opcjonalnego.
+//W tym przypadku, jeśli nie podamy wartości dla parametru @default, to zostanie użyta wartość domyślna "" (pusty string)
+static string ReadString(string label, string @default = "")
+{
+    Console.Write($"{label}: ");
+    string input = Console.ReadLine()!;
+
+    if (string.IsNullOrWhiteSpace(input))
+    {
+        return @default;
+    }
+
+    return input;
 }
 
-static DateTime ReadDate(string label)
+static DateTime ReadDate(string label, DateTime? @default = null)
 {
-    string input = ReadString(label);
+    // @default?.ToString() - jeśli @default jest null, to nie wywołujemy metody ToString(), tylko zwracamy null
+    // ?? - jeśli wynik wyrażenia po lewej stronie jest null,to zwracamy to co jest po prawej stronie operatora ??
+    string input = ReadString(label, @default?.ToString() ?? "");
+
+    /*if(@default is not null)
+    {
+        input = @default.ToString();
+    }
+    else
+    {
+        input = "";
+    }*/
 
     DateTime dateTime;
     try
@@ -170,22 +202,21 @@ static int ReadInt(string label)
 }
 
 
-float ReadFloat(string label)
+float ReadFloat(string label, float @default = 0)
 {
+    string input = ReadString(label, @default.ToString());
     float result;
-    if (TryReadFloat(label, out result))
+    if (TryReadFloat(input, out result))
     {
         return result;
     }
-    return ReadFloat(label);
+    return ReadFloat(label, @default);
 }
 
 //własna implementacja TryPattern - pozwala na obsługę wyjątków w bardziej elegancki sposób
 //zgodnie ze wzorcem funkcja zwraca bool, a wynik konwersji jest zwracany przez parametr out
-bool TryReadFloat(string label, out float result)
+bool TryReadFloat(string input, out float result)
 {
-    string input = ReadString(label);
-
     try
     {
         result = float.Parse(input);
