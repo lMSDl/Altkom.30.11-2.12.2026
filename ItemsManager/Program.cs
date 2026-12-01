@@ -12,28 +12,34 @@ product.Name = "Product 2";
 product.Price = 20.99f;
 service.Create(product);
 
-
-
-foreach (var item in service.ReadAll())
+bool exit = false;
+do
 {
-    Console.WriteLine($"Id: {item.Id}, Name: {item.Name}, Price: {item.Price}, CreatedAt: {item.CreatedAt}");
-}
+    Console.Clear();
+    Console.WriteLine("Id - Name - Price");
+    
+    foreach (var item in service.ReadAll())
+    {
+        Console.WriteLine($"{item.Id} - {item.Name} - {item.Price}");
+    }
 
-service.Delete(1);
+    Console.WriteLine();
+    Console.WriteLine("Commands: exit");
 
-Console.WriteLine("---");
+    string input = Console.ReadLine()!; // ! - operator null-forgiving, mówi kompilatorowi, że nie spodziewamy się tu mimo wszystko nulla
 
-foreach (var item in service.ReadAll())
-{
-    Console.WriteLine($"Id: {item.Id}, Name: {item.Name}, Price: {item.Price}, CreatedAt: {item.CreatedAt}");
-}
+    switch (input.ToLower())
+    {
+        case "exit":
+            exit = true;
+            Console.WriteLine("Exiting the application...");
+            break;
+        default:
+            Console.WriteLine("Unknown command.");
+            break;
+    }
 
-service.Create(new Product { Name = "Product 3", Price = 30.99f });
-service.Update(2, new Product { Name = "Updated Product 2", Price = 25.99f });
+    Console.WriteLine("Press any key to continue...");
+    Console.ReadKey();
 
-Console.WriteLine("---");
-
-foreach (var item in service.ReadAll())
-{
-    Console.WriteLine($"Id: {item.Id}, Name: {item.Name}, Price: {item.Price}, CreatedAt: {item.CreatedAt}");
-}
+} while (!exit);
