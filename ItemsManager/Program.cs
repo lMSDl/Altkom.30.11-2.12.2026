@@ -1,4 +1,7 @@
 ﻿using ItemsManager;
+using Models;
 
-EntityManager manager = new PeopleManager();
+//EntityManager<Person> manager = new PeopleManager();
+
+EntityManager<ShoppingItem> manager = new ShoppingItemsManager();
 manager.Run();

@@ -4,9 +4,13 @@ using Services.Interfaces;
 
 namespace ItemsManager
 {
-    internal abstract class EntityManager
+    // <T> - parametr generyczny, który pozwala na tworzenie klas, metod i interfejsów, które mogą działać z różnymi typami danych.
+    //      Dzięki temu możemy tworzyć bardziej elastyczne i wielokrotnego użytku komponenty, które mogą być używane z różnymi typami danych bez konieczności duplikowania kodu.
+    // where T : - ograniczenie generyczne, które określa, że typ T musi dziedziczyć po klasie Entity.
+    //      Oznacza to, że możemy używać tylko tych typów danych, które są klasami dziedziczącymi po Entity, co pozwala na korzystanie z właściwości i metod zdefiniowanych w klasie Entity w naszej klasie EntityManager.
+    internal abstract class EntityManager<T> where T : Entity, new()
     {
-        protected IEntitiesService _service = new EntitiesService();
+        protected IEntitiesService<T> _service = new EntitiesService<T>();
 
         public virtual void Run()
         {
@@ -61,14 +65,14 @@ namespace ItemsManager
         void Edit()
         {
             int id = ReadInt("Id");
-            Entity? current = _service.Read(id);
+            T? current = _service.Read(id);
             if (current is null)
             {
                 Console.WriteLine("Id not found.");
                 return;
             }
 
-            Entity entity = CreateEntity();
+            T entity = new T();
             entity.Name = ReadString($"Name ({current.Name})", current.Name);
 
             //entity.Price = ReadFloat($"Price ({serviceEntity.Price})", serviceEntity.Price);
@@ -77,12 +81,12 @@ namespace ItemsManager
 
             _service.Update(id, entity);
         }
-        protected abstract void ExtraEdit(Entity current, Entity edited);
+        protected abstract void ExtraEdit(T current, T edited);
 
 
         void Create()
         {
-            Entity entity = CreateEntity();
+            T entity = new T();
             entity.Name = ReadString("Name");
             //entity.Price = ReadFloat("Price");
             //entity.CreatedAt = ReadDate("Created at");
@@ -91,8 +95,7 @@ namespace ItemsManager
             _service.Create(entity);
         }
 
-        protected abstract Entity CreateEntity();
-        protected abstract void ExtraCreate(Entity entity);
+        protected abstract void ExtraCreate(T entity);
 
         void Delete()
         {
@@ -193,10 +196,9 @@ namespace ItemsManager
             return dateTime;
         }
 
-        static int ReadInt(string label)
+        protected int ReadInt(string label, int @default = 0)
         {
-            Console.Write($"{label}: ");
-            string input = Console.ReadLine()!;
+            string input = ReadString(label, @default.ToString());
             int result;
             //tryParse - próbuje przekonwertować string na int, jeśli się nie uda, to nie rzuca wyjątku, tylko zwraca false
             //rezultat konwersji jest zwracany przez parametr oznaczony jako out
