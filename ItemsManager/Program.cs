@@ -1,9 +1,6 @@
-﻿
-using Microsoft.VisualBasic.FileIO;
-using Models;
+﻿using Models;
 using Services.InMemory;
 using Services.Interfaces;
-using System.Runtime.InteropServices;
 
 IProductsService service = new ProductsService();
 
@@ -19,19 +16,22 @@ do
 {
     Console.Clear();
     Console.WriteLine("Id - Name - Price - Created At");
-    
+
     foreach (var item in service.ReadAll())
     {
         Console.WriteLine($"{item.Id} - {item.Name} - {item.Price} - {item.CreatedAt}");
     }
 
     Console.WriteLine();
-    Console.WriteLine("Commands: create, delete, exit");
+    Console.WriteLine("Commands: create, edit, delete, exit");
 
     string input = Console.ReadLine()!; // ! - operator null-forgiving, mówi kompilatorowi, że nie spodziewamy się tu mimo wszystko nulla
 
     switch (input.ToLower())
     {
+        case "edit":
+            Edit();
+            break;
         case "create":
             Create();
             break;
@@ -52,6 +52,25 @@ do
     Console.ReadKey();
 
 } while (!exit);
+
+void Edit()
+{
+    int id = ReadInt("Id");
+    Product? product = service.Read(id);
+    if(product is null)
+    {
+        Console.WriteLine("Id not found.");
+        return;
+    }
+
+    Product entity = new Product();
+    entity.Name = ReadString("Name");
+    entity.Price = ReadFloat("Price");
+    entity.CreatedAt = ReadDate("Created at");
+
+    service.Update(id, entity);
+}
+
 
 void Create()
 {
@@ -79,8 +98,8 @@ void Delete()
     {
         id = -1;
     }
-    
-    if(!service.Delete(id))
+
+    if (!service.Delete(id))
     {
         Console.WriteLine("Id not found.");
     }
@@ -129,4 +148,55 @@ static DateTime ReadDate(string label)
     }
 
     return dateTime;
+}
+
+static int ReadInt(string label)
+{
+    Console.Write($"{label}: ");
+    string input = Console.ReadLine()!;
+    int result;
+    //tryParse - próbuje przekonwertować string na int, jeśli się nie uda, to nie rzuca wyjątku, tylko zwraca false
+    //rezultat konwersji jest zwracany przez parametr oznaczony jako out
+    //out - oznacza, że parametr jest przekazywany przez referencję i może być modyfikowany w funkcji
+    bool success = int.TryParse(input, out result);
+
+    if (success)
+    {
+        return result;
+    }
+
+    Console.WriteLine("Invalid number format");
+    return ReadInt(label);
+}
+
+
+float ReadFloat(string label)
+{
+    float result;
+    if (TryReadFloat(label, out result))
+    {
+        return result;
+    }
+    return ReadFloat(label);
+}
+
+//własna implementacja TryPattern - pozwala na obsługę wyjątków w bardziej elegancki sposób
+//zgodnie ze wzorcem funkcja zwraca bool, a wynik konwersji jest zwracany przez parametr out
+bool TryReadFloat(string label, out float result)
+{
+    string input = ReadString(label);
+
+    try
+    {
+        result = float.Parse(input);
+        return true;
+
+    }
+    catch
+    {
+        Console.WriteLine($"Invalid number format");
+        //result = default;
+        result = float.NaN;
+        return false;
+    }
 }
