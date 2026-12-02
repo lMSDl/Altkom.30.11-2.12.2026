@@ -149,6 +149,19 @@ namespace ItemsManager
             string? input = Console.ReadLine();
             if (input?.ToLower() != "y")
             {
+                return;
+            }
+
+            //File - fasada z najpopularniejszymi / najbardziej przydatnymi operacjami na plikach
+            File.WriteAllText($"{_filePath}\\data.{extension}", data);
+        }
+
+        void SaveToFileUsingStreams(string data, string extension)
+        {
+            Console.WriteLine("Save to file? (y/n)");
+            string? input = Console.ReadLine();
+            if (input?.ToLower() != "y")
+            {
                 return; //jeśli użytkownik nie chce zapisać do pliku, to wychodzimy z metody
             }
 
