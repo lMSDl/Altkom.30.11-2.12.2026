@@ -8,5 +8,6 @@
   <Project Path="PlayerApp/PlayerApp.csproj" Id="209ac778-e3e9-40cd-b823-b6d2334238aa" />
   <Project Path="Services.InMemory/Services.InMemory.csproj" Id="bc62d150-83e4-4f2c-bdb5-4845813f64a2" />
   <Project Path="Services.Interfaces/Services.Interfaces.csproj" Id="19f752bf-708a-4fcc-9077-de0820575278" />
+  <Project Path="UserProfile/UserProfile.csproj" Id="35e37f8b-23f3-4127-90c0-a79acefbd138" />
   <Project Path="Vectors/Vectors.csproj" />
 </Solution>
