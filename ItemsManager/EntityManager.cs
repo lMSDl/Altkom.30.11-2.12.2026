@@ -196,7 +196,7 @@ namespace ItemsManager
             return dateTime;
         }
 
-        protected int ReadInt(string label, int @default = 0)
+        public static int ReadInt(string label, int @default = 0)
         {
             string input = ReadString(label, @default.ToString());
             int result;

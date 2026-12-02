@@ -14,16 +14,8 @@ namespace Services.InMemory
 
         public void Create(T entity)
         {
-            int maxId = 0;
-            foreach (var product in _entities)
-            {
-                if (product.Id > maxId)
-                {
-                    maxId = product.Id;
-                }
-            }
-
-            entity.Id = maxId + 1;
+            //DefaultIfEmpty - jeśli kolekcja jest pusta, to zwróć kolekcję z jednym elementem o wartości 0, a następnie weź maksymalną wartość i dodaj 1, aby uzyskać nowy unikalny identyfikator.
+            entity.Id = _entities.Select(x => x.Id).DefaultIfEmpty().Max() + 1;
             _entities.Add(entity);
         }
 
@@ -41,19 +33,12 @@ namespace Services.InMemory
 
         public T? Read(int id)
         {
-            foreach (var product in _entities)
-            {
-                if (product.Id == id)
-                {
-                    return product;
-                }
-            }
-            return null;
+            return _entities.SingleOrDefault(x => x.Id == id);
         }
 
         public IEnumerable<T> ReadAll()
         {
-            return [.. _entities];
+            return _entities.ToList();
         }
 
         public bool Update(int id, T entity)
