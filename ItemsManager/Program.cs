@@ -6,13 +6,13 @@ using Models;
 //EntityManager<ShoppingItem> manager = new ShoppingItemsManager();
 //manager.Run();
 
-DelegateManager<ShoppingItem> manager = new DelegateManager<ShoppingItem>(
+/*DelegateManager<ShoppingItem> manager = new DelegateManager<ShoppingItem>(
     entity => entity.Quantity = EntityManager<ShoppingItem>.ReadInt("Quantity"),
     (current, edited) => edited.Quantity = EntityManager<ShoppingItem>.ReadInt($"Quantity ({current.Quantity})", current.Quantity),
     " - Quantity"
 );
 
-manager.Run();
+manager.Run();*/
 
 /*DelegateManager<Pet> manager = new DelegateManager<Pet>(
     entity => entity.Age = EntityManager<Pet>.ReadInt("Age"),
@@ -21,3 +21,6 @@ manager.Run();
 );
 
 manager.Run();*/
+
+
+new ProductManager().Run();

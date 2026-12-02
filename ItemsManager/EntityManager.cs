@@ -1,6 +1,8 @@
 ﻿using Models;
 using Services.InMemory;
 using Services.Interfaces;
+using System.Text.Json;
+using System.Xml.Serialization;
 
 namespace ItemsManager
 {
@@ -20,18 +22,24 @@ namespace ItemsManager
                 Console.Clear();
                 Console.WriteLine(GetHeader());
 
-                foreach (var item in _service.ReadAll())
+                foreach (T item in _service.ReadAll())
                 {
                     Console.WriteLine(item.ToString());
                 }
 
                 Console.WriteLine();
-                Console.WriteLine("Commands: create, edit, delete, exit");
+                Console.WriteLine("Commands: create, edit, delete, json, xml, exit");
 
                 string input = Console.ReadLine()!; // ! - operator null-forgiving, mówi kompilatorowi, że nie spodziewamy się tu mimo wszystko nulla
 
                 switch (input.ToLower())
                 {
+                    case "json":
+                        ToJson();
+                        break;
+                    case "xml":
+                        ToXml();
+                        break;
                     case "edit":
                         Edit();
                         break;
@@ -52,17 +60,85 @@ namespace ItemsManager
 
                 Console.WriteLine();
                 Console.WriteLine("Press any key to continue...");
-                Console.ReadKey();
+                _ = Console.ReadKey();
 
             } while (!exit);
         }
+
+        //serializacja - proces przekształcania obiektu w format, który można przechowywać lub przesyłać
+        private void ToXml()
+        {
+            IEnumerable<T> items = _service.ReadAll();
+            XmlSerializer xmlSerializer = new(items.GetType());
+
+            MemoryStream memoryStream = new(); // strumień pamięci do przechowywania danych XML
+            xmlSerializer.Serialize(memoryStream, items);
+
+            var xmlArray = memoryStream.ToArray(); //konwertujemy strumień pamięci na tablicę bajtów
+            var xml = System.Text.Encoding.Default.GetString(xmlArray); //konwertujemy tablicę bajtów na string
+            Console.WriteLine(xml);
+        }
+
+        //Newtonsoft.Json - popularna biblioteka do serializacji i deserializacji JSON w C#
+        //xml w Newtonsoft.Json jest budowany z JSON-a, dlatego najpierw konwertujemy obiekt na JSON, a potem na XML
+        /*private void ToXml()
+        {
+            var json = ToJson(); //wywołujemy metodę ToJson, aby uzyskać dane w formacie JSON
+
+            // XmlNodeConverter wymaga obiektu JSON na poziomie głównym. ToJson zwraca tablicę,
+            // dlatego umieszczamy ją pod nazwanym polem przed konwersją na XML.
+            var rootObject = new JObject
+            {
+                ["items"] = JArray.Parse(json)
+            };
+
+            JsonConvert.DeserializeXNode(rootObject.ToString(Formatting.Indented), "Root")
+                .Save(Console.Out); //zapisujemy wynikowy XML do konsoli
+        }*/
+
+        private void ToJson()
+        {
+            IEnumerable<T> items = _service.ReadAll();
+
+            JsonSerializerOptions options = new()
+            {
+                WriteIndented = true, // Ustawienie WriteIndented na true powoduje, że wynikowy JSON będzie sformatowany z wcięciami i nowymi liniami, co ułatwia jego czytanie.
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase, // PropertyNamingPolicy - pozwala na określenie sposobu nazewnictwa właściwości w JSON-ie. W tym przypadku używamy CamelCase, czyli pierwsza litera mała, a kolejne słowa zaczynają się od wielkiej litery
+                IgnoreReadOnlyProperties = true, // IgnoreReadOnlyProperties - pozwala na pominięcie właściwości tylko do odczytu podczas serializacji, co może być przydatne, jeśli chcemy uniknąć niepotrzebnych danych w JSON-ie
+                DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault, // DefaultIgnoreCondition - pozwala na określenie warunku, kiedy właściwości mają być pomijane podczas serializacji. W tym przypadku pomijamy właściwości, które mają wartość domyślną (np. null dla referencji, 0 dla liczb, false dla bool)
+            };
+
+            //JsonSerializer - klasa do serializacji obiektów do formatu JSON
+            //JsonSerializer może serializować obiekty bezpośrednio do stringa
+            string json = System.Text.Json.JsonSerializer.Serialize(items, options);
+            Console.WriteLine(json);
+        }
+
+        //Newtonsoft.Json - popularna biblioteka do serializacji i deserializacji JSON w C#
+        /*private string ToJson()
+        {
+            var items = _service.ReadAll();
+
+            JsonSerializerSettings jsonSerializerSettings = new JsonSerializerSettings
+            {
+                Formatting = Formatting.Indented,
+                ContractResolver = new Newtonsoft.Json.Serialization.CamelCasePropertyNamesContractResolver(), // Ustawienie ContractResolver na CamelCasePropertyNamesContractResolver powoduje, że nazwy właściwości w JSON-ie będą w formacie camelCase, co jest popularnym stylem nazewnictwa w JavaScript i JSON.
+                DefaultValueHandling = DefaultValueHandling.Ignore, // Ustawienie DefaultValueHandling na Ignore powoduje, że właściwości z wartościami domyślnymi (np. null dla referencji, 0 dla liczb, false dla bool) będą pomijane podczas serializacji, co może zmniejszyć rozmiar wynikowego JSON-a i uczynić go bardziej czytelnym.
+                DateFormatHandling = DateFormatHandling.IsoDateFormat, // Ustawienie DateFormatHandling na IsoDateFormat powoduje, że daty będą serializowane w formacie ISO 8601, który jest standardem międzynarodowym i jest szeroko stosowany w aplikacjach webowych i API.
+            };
+
+            //string json = JsonConvert.SerializeObject(items, Formatting.Indented); // Formatting.Indented - pozwala na sformatowanie wynikowego JSON-a z wcięciami i nowymi liniami, co ułatwia jego czytanie
+            string json = JsonConvert.SerializeObject(items, jsonSerializerSettings);
+            Console.WriteLine(json);
+            return json;
+        }*/
 
         protected virtual string GetHeader()
         {
             return "Id - Name";
         }
 
-        void Edit()
+        private void Edit()
         {
             int id = ReadInt("Id");
             T? current = _service.Read(id);
@@ -72,22 +148,26 @@ namespace ItemsManager
                 return;
             }
 
-            T entity = new T();
-            entity.Name = ReadString($"Name ({current.Name})", current.Name);
+            T entity = new()
+            {
+                Name = ReadString($"Name ({current.Name})", current.Name)
+            };
 
             //entity.Price = ReadFloat($"Price ({serviceEntity.Price})", serviceEntity.Price);
             //entity.CreatedAt = ReadDate($"Created at ({serviceEntity.CreatedAt})", serviceEntity.CreatedAt);
             ExtraEdit(current, entity);
 
-            _service.Update(id, entity);
+            _ = _service.Update(id, entity);
         }
         protected abstract void ExtraEdit(T current, T edited);
 
 
-        void Create()
+        private void Create()
         {
-            T entity = new T();
-            entity.Name = ReadString("Name");
+            T entity = new()
+            {
+                Name = ReadString("Name")
+            };
             //entity.Price = ReadFloat("Price");
             //entity.CreatedAt = ReadDate("Created at");
             ExtraCreate(entity);
@@ -97,7 +177,7 @@ namespace ItemsManager
 
         protected abstract void ExtraCreate(T entity);
 
-        void Delete()
+        private void Delete()
         {
             Console.Write("Id: ");
             string input = Console.ReadLine()!;
@@ -133,17 +213,12 @@ namespace ItemsManager
         //@ - pozwala używać słów kluczowych jako nazw zmiennych, parametrów itp. - przydatne gdy chcemy zachować czytelność kodu i użyć słowa kluczowego jako nazwy
         //parametr opcjonalny - pozwala na pominięcie argumentu przy wywołaniu funkcji, jeśli nie chcemy go podawać. Musimy podać wartość domyślną dla parametru opcjonalnego.
         //W tym przypadku, jeśli nie podamy wartości dla parametru @default, to zostanie użyta wartość domyślna "" (pusty string)
-        static string ReadString(string label, string @default = "")
+        private static string ReadString(string label, string @default = "")
         {
             Console.Write($"{label}: ");
             string input = Console.ReadLine()!;
 
-            if (string.IsNullOrWhiteSpace(input))
-            {
-                return @default;
-            }
-
-            return input;
+            return string.IsNullOrWhiteSpace(input) ? @default : input;
         }
 
         protected DateTime ReadDate(string label, DateTime? @default = null)
@@ -199,11 +274,10 @@ namespace ItemsManager
         public static int ReadInt(string label, int @default = 0)
         {
             string input = ReadString(label, @default.ToString());
-            int result;
             //tryParse - próbuje przekonwertować string na int, jeśli się nie uda, to nie rzuca wyjątku, tylko zwraca false
             //rezultat konwersji jest zwracany przez parametr oznaczony jako out
             //out - oznacza, że parametr jest przekazywany przez referencję i może być modyfikowany w funkcji
-            bool success = int.TryParse(input, out result);
+            bool success = int.TryParse(input, out int result);
 
             if (success)
             {
@@ -218,17 +292,12 @@ namespace ItemsManager
         protected float ReadFloat(string label, float @default = 0)
         {
             string input = ReadString(label, @default.ToString());
-            float result;
-            if (TryReadFloat(input, out result))
-            {
-                return result;
-            }
-            return ReadFloat(label, @default);
+            return TryReadFloat(input, out float result) ? result : ReadFloat(label, @default);
         }
 
         //własna implementacja TryPattern - pozwala na obsługę wyjątków w bardziej elegancki sposób
         //zgodnie ze wzorcem funkcja zwraca bool, a wynik konwersji jest zwracany przez parametr out
-        bool TryReadFloat(string input, out float result)
+        private bool TryReadFloat(string input, out float result)
         {
             try
             {
