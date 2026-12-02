@@ -1,6 +1,7 @@
 ﻿using Models;
 using Services.InMemory;
 using Services.Interfaces;
+using System.Text;
 using System.Text.Json;
 using System.Xml.Serialization;
 
@@ -13,6 +14,12 @@ namespace ItemsManager
     internal abstract class EntityManager<T> where T : Entity, new()
     {
         protected IEntitiesService<T> _service = new EntitiesService<T>();
+        private string? _filePath;
+
+        public EntityManager(string? filePath)
+        {
+            _filePath = filePath;
+        }
 
         public virtual void Run()
         {
@@ -77,6 +84,8 @@ namespace ItemsManager
             var xmlArray = memoryStream.ToArray(); //konwertujemy strumień pamięci na tablicę bajtów
             var xml = System.Text.Encoding.Default.GetString(xmlArray); //konwertujemy tablicę bajtów na string
             Console.WriteLine(xml);
+
+            SaveToFile(xml, "xml");
         }
 
         //Newtonsoft.Json - popularna biblioteka do serializacji i deserializacji JSON w C#
@@ -112,6 +121,7 @@ namespace ItemsManager
             //JsonSerializer może serializować obiekty bezpośrednio do stringa
             string json = System.Text.Json.JsonSerializer.Serialize(items, options);
             Console.WriteLine(json);
+            SaveToFile(json, "json");
         }
 
         //Newtonsoft.Json - popularna biblioteka do serializacji i deserializacji JSON w C#
@@ -132,6 +142,33 @@ namespace ItemsManager
             Console.WriteLine(json);
             return json;
         }*/
+
+        void SaveToFile(string data, string extension)
+        {
+            Console.WriteLine("Save to file? (y/n)");
+            string? input = Console.ReadLine();
+            if (input?.ToLower() != "y")
+            {
+                return; //jeśli użytkownik nie chce zapisać do pliku, to wychodzimy z metody
+            }
+
+            //klasy strumieniowe - klasy opierające swoje działanie na strumieniu byte'ów
+            //wykorzystanie using spowoduje automatyczne wywołanie funkcji Dispose
+            using FileStream fileStream = new FileStream($"{_filePath}\\data.{extension}", FileMode.Create); //FileMode.Create - tworzy nowy plik lub nadpisuje istniejący
+
+            /*var bytes = Encoding.Default.GetBytes(data);
+            fileStream.Write(bytes);*/
+
+            //klasa pomocnicza do zapisu danych do strumienia obsługująca różne obiekty (w tym string)
+            using StreamWriter streamWriter = new StreamWriter(fileStream); //tworzymy strumień zapisu do pliku
+            streamWriter.Write(data); //zapisujemy dane do pliku
+
+
+            fileStream.Flush(); //wypychamy dane z bufora do pliku
+
+            //fileStream.Close(); //Close() - zamyka strumień i zwalnia zasoby używane przez strumień, w tym przypadku zamyka plik i zwalnia pamięć
+            //fileStream.Dispose(); //Dispose() - zwalnia zasoby używane przez strumień, w tym przypadku zamyka plik i zwalnia pamięć
+        }
 
         protected virtual string GetHeader()
         {

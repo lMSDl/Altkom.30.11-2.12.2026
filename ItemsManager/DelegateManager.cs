@@ -8,13 +8,13 @@ namespace ItemsManager
         private readonly Action<T, T> _extraEdit;
         private string HeaderOverride { get; set; }
 
-        public DelegateManager(Action<T> extraCreate, Action<T, T> extraEdit)
+        public DelegateManager(Action<T> extraCreate, Action<T, T> extraEdit, string? filePath) : base(filePath)
         {
             _extraCreate = extraCreate;
             _extraEdit = extraEdit;
         }
 
-        public DelegateManager(Action<T> extraCreate, Action<T, T> extraEdit, string headerOverride) : this(extraCreate, extraEdit)
+        public DelegateManager(Action<T> extraCreate, Action<T, T> extraEdit, string headerOverride, string? filePath) : this(extraCreate, extraEdit, filePath)
         {
             HeaderOverride = headerOverride;
         }

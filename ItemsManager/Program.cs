@@ -23,4 +23,4 @@ manager.Run();*/
 manager.Run();*/
 
 
-new ProductManager().Run();
+new ProductManager(@"C:\Users\Student\Desktop").Run();

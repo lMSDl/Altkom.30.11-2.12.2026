@@ -4,6 +4,10 @@ namespace ItemsManager
 {
     internal class ShoppingItemsManager : EntityManager<ShoppingItem>
     {
+        public ShoppingItemsManager(string? filePath) : base(filePath)
+        {
+        }
+
         protected override void ExtraCreate(ShoppingItem entity)
         {
             entity.Quantity = ReadInt("Quantity");
