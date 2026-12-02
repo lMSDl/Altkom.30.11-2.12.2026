@@ -16,3 +16,5 @@ delegatesExample.OddNumberEvent -= Console.WriteLine;
 
 
 delegatesExample.Test();
+
+new LambdaExample().Test();
